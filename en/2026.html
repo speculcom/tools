@@ -156,8 +156,8 @@
 </aside>
 <main id="main">
 <section class="u26-hero"><div class="container">
-<p class="u26-kicker">Tools · 2026 additions · 2026-12-07</p>
-<h1 class="u26-h1">Agent tool wiring changed fifteen times in 2026</h1>
+<p class="u26-kicker">Tools · 2026 additions · 2026-12-08</p>
+<h1 class="u26-h1">Agent tool wiring changed seventeen times in 2026</h1>
 <p class="u26-lede">December: Alipay AI Pay turns metered billing into an installable Skill; Vercel MCP lets agents call model generation and extraction inside a session; Anthropic pauses routine frontier releases. Earlier nodes include Claude Ship handing PR review to agents, Replit Missions orchestrating agent swarms, MCP Apps returning a UI, Agent Skills packaging capabilities as folders, AG-UI adding the event stream, the next MCP removing sessions, and AP2/ERC-8004 adding payment authorisation and identity. None is a new model, but each changes tool selection.</p>
 <p class="u26-note">Only nodes with an official spec or announcement; a protocol version does not mean adoption. “Candidate”, “final” and “beta” are labelled separately.</p>
 </div></section>
@@ -193,7 +193,23 @@ Protocols / next MCP
 <circle cx="120" cy="262" r="6" style="fill:var(--cat-blue)"></circle>
 <text class="vz-t-strong" x="140" y="267">MCP Apps</text>
 Protocols / MCP</svg><figcaption>Newest first; Claude Ship and Replit Missions are products, the rest are protocol nodes.</figcaption></figure>
-<div class="u26-grid"><article class="u26-card" id="pinky">
+<div class="u26-grid"><article class="u26-card" id="vllm-sleep-3mib">
+    <div class="u26-meta"><span class="u26-badge">2026-12-07</span><span class="u26-tag">Inference engine / GPU memory</span></div>
+    <h2>vLLM Sleep: a sleeping engine leaves just 3 MiB per GPU</h2>
+    <p class="u26-p">On 7 December the vLLM team published work done with NVIDIA and Alibaba Cloud: on a DeepSeek-V4.1-Flash DP4EP4 setup on a GB300 node (driver 610), level-1 sleep reduced the busiest GPU’s footprint from 16,730 MiB to 3 MiB, giving a colocated trainer nearly the whole device back.</p>
+    <dl class="u26-dl"><dt>Scenario</dt><dd>Colocated RL: rollout and training alternate on the same GPUs</dd><dt>Memory</dt><dd>16,730 MiB → 3 MiB on the busiest GPU, level-1 sleep</dd><dt>Latency</dt><dd>After the first cycle: sleep 3–6 s, wake 4–7 s; a full restart takes 135–175 s to reload weights</dd><dt>Merged</dt><dd>#67756 no CUDA context in API servers, #72037 host backups, #59909 graph pool release, NCCL suspend, #64186 checkpoint executor for single-node TP</dd></dl>
+    <div class="u26-block"><b>Why it matters</b><p>Colocated RL has long paid a memory tax for an idle inference engine. At 3 MiB the trainer can raise micro-batch size; the team reports a 6–7% throughput gain on a 46B run, with under 1% from freeing still more.</p></div>
+    <div class="u26-block u26-boundary"><b>Boundary / what it does not claim</b><p>3 MiB was measured with a specific model, parallelism and driver version, not guaranteed everywhere. DP+EP checkpointing, cross-node IB/RoCE and MNNVL still need fork patches and unmerged NCCL PRs; driver 580 and 610 differ in support, and a slow first wake was still observed. Not reproduced here.</p></div>
+    <p class="u26-src">Sources：<a href="https://vllm-project.github.io/2026/12/07/sleep-whole-gpu.html" rel="noopener" target="_blank">vLLM official blog</a></p>
+  </article><article class="u26-card" id="mflashkv">
+    <div class="u26-meta"><span class="u26-badge">2026-12-07</span><span class="u26-tag">Open tool / KV cache</span></div>
+    <h2>MiniMax MFlashKV: moving long-context KV caches onto domestic SSDs</h2>
+    <p class="u26-p">MiniMax open-sourced MFlashKV on 7 December, the NVMe engine behind M4. It adds SSD-based dynamic KV loading on the decode side of a disaggregated PD setup: using KV blocks selected two layers ahead by MSA2, the accelerator fetches them asynchronously from an SSD pool while the model keeps computing.</p>
+    <dl class="u26-dl"><dt>Repository</dt><dd>MiniMax-AI/MFlashKV, with paper PDF</dd><dt>Cost basis</dt><dd>HBM ~$220/GB, DRAM $10–34/GB, NVMe SSD $1.25/GB (November 2026 averages)</dd><dt>Experiment</dt><dd>768-concurrent M4 replay: 14.2 ms median per output token, 99.3% of the all-HBM throughput</dd><dt>Support</dt><dd>Huawei Ascend 950DT; the open implementation lets AIV issue local NVMe reads and writes via UDMA</dd></dl>
+    <div class="u26-block"><b>Why it matters</b><p>Long-context agents often hit the KV capacity wall before the compute wall. Keeping cold blocks on SSD and hot blocks in HBM prices capacity rather than VRAM; the repository ships both a production implementation and the paper.</p></div>
+    <div class="u26-block u26-boundary"><b>Boundary / what it does not claim</b><p>The ~99.4% cost reduction and 99.3% throughput ratio are MiniMax’s own results under specific M4 concurrency and November 2026 prices, not general guarantees. SSD endurance, pool topology and block-selection accuracy all change the outcome; not reproduced here.</p></div>
+    <p class="u26-src">Sources：<a href="https://github.com/MiniMax-AI/MFlashKV" rel="noopener" target="_blank">Official GitHub repository</a> · <a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" rel="noopener" target="_blank">Technical paper in the repository</a></p>
+  </article><article class="u26-card" id="pinky">
     <div class="u26-meta"><span class="u26-badge">2026-12-05</span><span class="u26-tag">Open tool / phone control</span></div>
     <h2>Pinky: let MCP agents drive your iPhone or Android</h2>
     <p class="u26-p">DIYgod/pinky (Apache-2.0) lets MCP agents from macOS, Windows or Linux operate iPhone / Android devices with the user in the loop. The repo was created on 6 November and released v2026.1206.2 on 5 December.</p>
